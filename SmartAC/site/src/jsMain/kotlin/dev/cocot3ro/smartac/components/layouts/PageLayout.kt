@@ -109,7 +109,6 @@ fun PageLayout(
                 attrs = Modifier
                     .align(Alignment.TopEnd)
                     .margin(topBottom = 1.cssRem, leftRight = 1.cssRem)
-                    .zIndex(9999)
                     .toAttrs()
             )
         }

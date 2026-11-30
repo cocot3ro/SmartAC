@@ -7,13 +7,14 @@ import com.varabyte.kobweb.compose.ui.modifiers.classNames
 import com.varabyte.kobweb.compose.ui.modifiers.fontSize
 import com.varabyte.kobweb.compose.ui.modifiers.fontWeight
 import com.varabyte.kobweb.compose.ui.modifiers.margin
+import com.varabyte.kobweb.core.PageContext
+import com.varabyte.kobweb.core.rememberPageContext
 import com.varabyte.kobweb.silk.components.graphics.Image
 import com.varabyte.kobweb.silk.style.CssStyle
 import com.varabyte.kobweb.silk.style.toAttrs
 import dev.cocot3ro.smartac.components.widgets.Figure
 import dev.cocot3ro.smartac.components.widgets.LocalePicker
 import dev.cocot3ro.smartac.components.widgets.ThemeSwitcher
-import org.jetbrains.compose.web.attributes.href
 import org.jetbrains.compose.web.css.cssRem
 import org.jetbrains.compose.web.dom.A
 import org.jetbrains.compose.web.dom.Button
@@ -36,6 +37,9 @@ val LogoStyles = CssStyle {
 @Suppress("ModifierRequired")
 @Composable
 fun SiteHeader() {
+
+    val ctx: PageContext = rememberPageContext()
+
     Header(attrs = {
         classes("navbar", "navbar-expand-md", "d-print-none")
     }) {
@@ -58,10 +62,18 @@ fun SiteHeader() {
             Div(attrs = {
                 classes("navbar-brand", "navbar-brand-autodark", "pe-0", "pe-md-3")
             }) {
-                A(attrs = {
-                    classes("nav-link")
-                    href("/")
-                }) {
+                A(
+                    href = "/",
+                    attrs = {
+                        classes("nav-link")
+
+                        onClick { ev ->
+                            ev.preventDefault()
+
+                            ctx.router.tryRoutingTo("/")
+                        }
+
+                    }) {
                     Figure(attrs = LogoStyles.toAttrs()) {
                         // TODO: Logo
                         Image(
