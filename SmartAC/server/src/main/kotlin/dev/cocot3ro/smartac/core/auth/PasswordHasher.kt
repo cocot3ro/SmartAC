@@ -6,16 +6,14 @@ import org.koin.core.annotation.Factory
 @Factory
 class PasswordHasher {
 
-    private val argon2 = Argon2Factory.create(
-        Argon2Factory.Argon2Types.ARGON2id
-    )
+    private val argon2 = Argon2Factory.create(Argon2Factory.Argon2Types.ARGON2id)
 
     fun hash(password: String): String {
         val chars = password.toCharArray()
 
         return try {
-            // 2 iteraciones, 19 MiB de memoria, paralelismo 1
-            argon2.hash(2, 19 * 1024, 1, chars)
+            // 2 iteraciones, 64 MiB de memoria, paralelismo 1
+            argon2.hash(2, 64 * 1024, 1, chars)
         } finally {
             argon2.wipeArray(chars)
         }

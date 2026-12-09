@@ -38,11 +38,11 @@ val menuItems: Array<MenuItem> by lazy {
             title = "Users", // TODO: Localize
             href = "/users"
         ),
-        MenuItem(
-            icon = { LockIcon() },
-            title = "ACL", // TODO: Localize
-            href = "/acl"
-        )
+//        MenuItem(
+//            icon = { LockIcon() },
+//            title = "ACL", // TODO: Localize
+//            href = "/acl"
+//        )
     )
 }
 
