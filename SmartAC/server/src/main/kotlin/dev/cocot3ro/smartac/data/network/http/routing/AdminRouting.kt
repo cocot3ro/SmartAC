@@ -89,7 +89,7 @@ fun Route.adminRouting() {
 
             val passwordVerifier by inject<AdminPasswordVerifier>()
 
-            if (!passwordVerifier.verifyPassword(body.password)) {
+            if (!passwordVerifier.verifyAdminPassword(body.password)) {
                 call.respond(message = HttpStatusCode.Unauthorized)
                 return@post
             }

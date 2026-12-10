@@ -4,7 +4,7 @@ import de.mkammerer.argon2.Argon2Factory
 import org.koin.core.annotation.Factory
 
 @Factory
-class PasswordHasher {
+class ArgonRepository {
 
     private val argon2 = Argon2Factory.create(Argon2Factory.Argon2Types.ARGON2id)
 

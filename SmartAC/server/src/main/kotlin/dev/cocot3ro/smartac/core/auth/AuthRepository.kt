@@ -8,14 +8,14 @@ import org.koin.core.annotation.Provided
 @Factory
 class AuthRepository(
     @Provided private val appConfigRepository: AppConfigRepository,
-    @Provided private val passwordHasher: PasswordHasher
+    @Provided private val argonRepository: ArgonRepository
 ) : AdminPasswordVerifier, AdminAuthRepository {
 
-    override suspend fun verifyPassword(password: String): Boolean {
+    override suspend fun verifyAdminPassword(password: String): Boolean {
         val adminPassword: String = appConfigRepository.getAdminConfig()?.configValue
             ?: return false
 
-        return passwordHasher.verify(adminPassword, password)
+        return argonRepository.verify(adminPassword, password)
     }
 
     override suspend fun setAdminPassword(password: String): Boolean {
@@ -23,8 +23,11 @@ class AuthRepository(
             return false
         }
 
-        val hashedPassword: String = passwordHasher.hash(password)
+        val hashedPassword: String = argonRepository.hash(password)
         return appConfigRepository.setAdminPassword(hashedPassword)
     }
 
+
+    fun verifyPassword(encodedHash: String, password: String): Boolean =
+        argonRepository.verify(encodedHash, password)
 }
