@@ -78,10 +78,9 @@ kotlin {
             implementation(ktorLibs.serialization.kotlinx.json)
             implementation(ktorLibs.client.js)
 
-            implementation(npmDev("@swc/core", "1.16.1"))
-            implementation(npm("esptool-js", "0.7.0"))
+            npmDev("@swc/core", "1.16.1")
+            npm("esptool-js", "0.7.0")
         }
-
     }
 }
 
