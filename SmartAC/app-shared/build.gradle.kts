@@ -14,7 +14,17 @@ kotlin {
 
     android {
         namespace = "dev.cocot3ro.smartac.app_shared"
-        compileSdk = libs.versions.android.compileSdk.get().toInt()
+        compileSdk {
+            libs.versions.android.compileSdk.get().split(".")
+                .let { list: List<String> ->
+                    list[0].toInt() to list.getOrElse(index = 1, defaultValue = { "0" }).toInt()
+                }
+                .let { (release: Int, minorApiLevel: Int) ->
+                    this.version = release(release) {
+                        this.minorApiLevel = minorApiLevel
+                    }
+                }
+        }
         minSdk = libs.versions.android.minSdk.get().toInt()
 
         compilerOptions {
