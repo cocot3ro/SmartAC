@@ -2,7 +2,7 @@ package dev.cocot3ro.smartac.data.database.constants
 
 object AppUserTable {
 
-    const val TABLE_NAME: String = "app_user";
+    const val TABLE_NAME: String = "app_user"
 
     object Columns {
         const val ID: String = "id"

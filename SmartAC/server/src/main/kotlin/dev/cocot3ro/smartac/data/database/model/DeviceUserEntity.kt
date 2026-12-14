@@ -14,5 +14,23 @@ data class DeviceUserEntity(
     val id: Uuid,
 
     @ColumnInfo(name = Columns.PASSWORD_HASH)
-    val passwordHash: String
-)
+    val passwordHash: ByteArray
+) {
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (javaClass != other?.javaClass) return false
+
+        other as DeviceUserEntity
+
+        if (id != other.id) return false
+        if (!passwordHash.contentEquals(other.passwordHash)) return false
+
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = id.hashCode()
+        result = 31 * result + passwordHash.contentHashCode()
+        return result
+    }
+}
