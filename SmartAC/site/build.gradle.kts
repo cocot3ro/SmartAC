@@ -80,6 +80,8 @@ kotlin {
 
             npmDev("@swc/core", "1.16.1")
             npm("esptool-js", "0.7.0")
+
+            implementation(libs.store)
         }
     }
 }
