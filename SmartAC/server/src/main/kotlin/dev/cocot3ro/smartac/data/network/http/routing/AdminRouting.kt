@@ -4,6 +4,8 @@ import com.cocot3ro.smartac.generated.BuildConfig
 import dev.cocot3ro.smartac.core.auth.AdminAuthRepository
 import dev.cocot3ro.smartac.core.auth.AdminPasswordVerifier
 import dev.cocot3ro.smartac.core.auth.AdminSession
+import dev.cocot3ro.smartac.data.network.http.DefaultWebSocketManager
+import dev.cocot3ro.smartac.data.network.http.WebSocketManager
 import dev.cocot3ro.smartac.data.network.model.HealthResponse
 import dev.cocot3ro.smartac.data.network.model.LoginRequest
 import dev.cocot3ro.smartac.data.network.model.VersionCheckResponse
@@ -13,7 +15,9 @@ import dev.cocot3ro.smartac.data.network.routes.LoginRoute
 import dev.cocot3ro.smartac.data.network.routes.LogoutRoute
 import dev.cocot3ro.smartac.data.network.routes.SessionRoute
 import dev.cocot3ro.smartac.data.network.routes.SetupRoute
+import dev.cocot3ro.smartac.data.network.routes.UsersRoute
 import dev.cocot3ro.smartac.data.network.routes.VersionCheckRoute
+import dev.cocot3ro.smartac.data.network.routes.WsRoute
 import dev.cocot3ro.smartac.modules.adminSessionAuth
 import dev.cocot3ro.smartac.plugins.setupCheck
 import dev.cocot3ro.smartac.utils.IsSetup
@@ -26,6 +30,7 @@ import io.ktor.server.routing.Route
 import io.ktor.server.sessions.clear
 import io.ktor.server.sessions.sessions
 import io.ktor.server.sessions.set
+import io.ktor.server.websocket.webSocket
 import org.koin.ktor.ext.inject
 
 fun Route.adminRouting() {
@@ -125,6 +130,16 @@ fun Route.adminRouting() {
             post<LogoutRoute> { _: LogoutRoute ->
                 call.sessions.clear<AdminSession>()
                 call.respond(message = HttpStatusCode.NoContent)
+            }
+
+            get<UsersRoute> { _: UsersRoute ->
+                
+            }
+
+            webSocket(path = WsRoute.getPath()) {
+                val websocketManager: WebSocketManager by inject<DefaultWebSocketManager>()
+
+                websocketManager.run { handle() }
             }
         }
     }

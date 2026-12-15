@@ -5,7 +5,7 @@ import io.ktor.resources.Resource
 @Resource(UsersRoute.PATH)
 class UsersRoute {
     companion object {
-        private const val PATH = "/api/user"
+        private const val PATH = "/api/users"
 
         fun getPath(): String = PATH
     }
