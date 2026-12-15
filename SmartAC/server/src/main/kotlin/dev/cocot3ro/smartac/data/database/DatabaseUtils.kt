@@ -4,6 +4,7 @@ import androidx.room3.Room
 import androidx.room3.RoomDatabase
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import dev.cocot3ro.smartac.data.database.dao.AppConfigDao
+import dev.cocot3ro.smartac.data.database.dao.AppUserDao
 import dev.cocot3ro.smartac.data.database.dao.DeviceUserDao
 import dev.cocot3ro.smartac.di.DATA_DIR
 import kotlinx.coroutines.Dispatchers
@@ -40,3 +41,8 @@ fun provideAppConfigDao(
 fun provideDeviceUserDao(
     @Provided db: SmartAcDatabase
 ): DeviceUserDao = db.getDeviceUserDao()
+
+@Factory
+fun provideAppUserDao(
+    @Provided db: SmartAcDatabase
+): AppUserDao = db.getAppUserDao()

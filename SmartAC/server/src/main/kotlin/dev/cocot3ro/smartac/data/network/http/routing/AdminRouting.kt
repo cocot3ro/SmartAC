@@ -4,8 +4,8 @@ import com.cocot3ro.smartac.generated.BuildConfig
 import dev.cocot3ro.smartac.core.auth.AdminAuthRepository
 import dev.cocot3ro.smartac.core.auth.AdminPasswordVerifier
 import dev.cocot3ro.smartac.core.auth.AdminSession
-import dev.cocot3ro.smartac.data.network.http.DefaultWebSocketManager
-import dev.cocot3ro.smartac.data.network.http.WebSocketManager
+import dev.cocot3ro.smartac.data.network.http.websocket.DefaultWebSocketManager
+import dev.cocot3ro.smartac.data.network.http.websocket.WebSocketManager
 import dev.cocot3ro.smartac.data.network.model.HealthResponse
 import dev.cocot3ro.smartac.data.network.model.LoginRequest
 import dev.cocot3ro.smartac.data.network.model.VersionCheckResponse
@@ -23,8 +23,11 @@ import dev.cocot3ro.smartac.plugins.setupCheck
 import dev.cocot3ro.smartac.utils.IsSetup
 import io.github.z4kn4fein.semver.toVersion
 import io.ktor.http.HttpStatusCode
+import io.ktor.server.resources.delete
 import io.ktor.server.resources.get
+import io.ktor.server.resources.patch
 import io.ktor.server.resources.post
+import io.ktor.server.resources.put
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.sessions.clear
@@ -132,9 +135,7 @@ fun Route.adminRouting() {
                 call.respond(message = HttpStatusCode.NoContent)
             }
 
-            get<UsersRoute> { _: UsersRoute ->
-                
-            }
+            usersRoutes()
 
             webSocket(path = WsRoute.getPath()) {
                 val websocketManager: WebSocketManager by inject<DefaultWebSocketManager>()
@@ -142,5 +143,27 @@ fun Route.adminRouting() {
                 websocketManager.run { handle() }
             }
         }
+    }
+}
+
+private fun Route.usersRoutes() {
+    get<UsersRoute> { _: UsersRoute ->
+        TODO("Not implemented yet")
+    }
+
+    post<UsersRoute> { _: UsersRoute ->
+        TODO("Not implemented yet")
+    }
+
+    put<UsersRoute> { _: UsersRoute ->
+        TODO("Not implemented yet")
+    }
+
+    patch<UsersRoute> { _: UsersRoute ->
+        TODO("Not implemented yet")
+    }
+
+    delete<UsersRoute> { _: UsersRoute ->
+        TODO("Not implemented yet")
     }
 }
