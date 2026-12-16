@@ -6,6 +6,7 @@ import dev.cocot3ro.smartac.data.network.dto.UserModel
 import dev.cocot3ro.smartac.data.network.http.dto.toResponse
 import org.koin.core.annotation.Factory
 import org.koin.core.annotation.Provided
+import kotlin.uuid.Uuid
 
 @Factory
 class UserService(
@@ -22,4 +23,5 @@ class UserService(
         return userRepository.create(username, password)?.toResponse()
     }
 
+    suspend fun delete(userId: Uuid): Boolean = userRepository.delete(userId)
 }

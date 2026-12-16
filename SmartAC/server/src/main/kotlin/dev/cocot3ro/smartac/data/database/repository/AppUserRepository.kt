@@ -15,6 +15,8 @@ class AppUserRepository(
 
     suspend fun getAll(): List<AppUserEntity> = appUserDao.getAll()
 
+    suspend fun getById(userId: Uuid): AppUserEntity? = appUserDao.getById(userId)
+
     suspend fun create(username: String, password: String): AppUserEntity? {
         val hash: String = argonRepository.hash(password)
 
@@ -27,5 +29,11 @@ class AppUserRepository(
         val res: Long = appUserDao.insert(userEntity)
 
         return userEntity.takeIf { res != -1L }
+    }
+
+    suspend fun delete(userId: Uuid): Boolean {
+        val user = getById(userId) ?: return false
+
+        return appUserDao.delete(user) == 1
     }
 }

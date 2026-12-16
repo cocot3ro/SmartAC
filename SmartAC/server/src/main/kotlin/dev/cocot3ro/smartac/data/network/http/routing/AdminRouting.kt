@@ -9,6 +9,8 @@ import dev.cocot3ro.smartac.data.network.dto.HealthResponse
 import dev.cocot3ro.smartac.data.network.dto.LoginRequest
 import dev.cocot3ro.smartac.data.network.dto.UserModel
 import dev.cocot3ro.smartac.data.network.dto.VersionCheckResponse
+import dev.cocot3ro.smartac.data.network.dto.ws.UserCreatedPayload
+import dev.cocot3ro.smartac.data.network.dto.ws.UserDeletedPayload
 import dev.cocot3ro.smartac.data.network.http.websocket.WebSocketManager
 import dev.cocot3ro.smartac.data.network.routes.ChangePasswordRoute
 import dev.cocot3ro.smartac.data.network.routes.HealthRoute
@@ -27,7 +29,6 @@ import io.github.z4kn4fein.semver.toVersion
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.resources.delete
 import io.ktor.server.resources.get
-import io.ktor.server.resources.patch
 import io.ktor.server.resources.post
 import io.ktor.server.resources.put
 import io.ktor.server.response.respond
@@ -166,7 +167,8 @@ fun Route.adminRouting() {
 }
 
 private fun Route.usersRoutes(
-    userService: UserService = get<UserService>()
+    userService: UserService = get<UserService>(),
+    webSocketManager: WebSocketManager = get<WebSocketManager>()
 ) {
     get<UsersRoute> { _: UsersRoute ->
         val users: List<UserModel> = userService.getAll()
@@ -184,6 +186,7 @@ private fun Route.usersRoutes(
             }
             .onSuccess { user ->
                 if (user != null) {
+                    webSocketManager.broadcast(UserCreatedPayload(user))
                     call.respond(message = user)
                 } else {
                     call.respond(HttpStatusCode.InternalServerError)
@@ -192,14 +195,16 @@ private fun Route.usersRoutes(
     }
 
     put<UsersRoute.Id> { _: UsersRoute.Id ->
+//        webSocketManager.broadcast(UserModifiedPayload(user))
         TODO("Not implemented yet")
     }
 
-    patch<UsersRoute.Id> { _: UsersRoute.Id ->
-        TODO("Not implemented yet")
-    }
-
-    delete<UsersRoute.Id> { _: UsersRoute.Id ->
-        TODO("Not implemented yet")
+    delete<UsersRoute.Id> { route: UsersRoute.Id ->
+        if (userService.delete(route.id)) {
+            webSocketManager.broadcast(UserDeletedPayload(route.id))
+            call.respond(HttpStatusCode.NoContent)
+        } else {
+            call.respond(HttpStatusCode.NotFound)
+        }
     }
 }

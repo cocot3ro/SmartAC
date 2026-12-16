@@ -1,5 +1,3 @@
-import org.gradle.kotlin.dsl.kotlin
-
 plugins {
     alias(libs.plugins.kotlinJvm)
     alias(ktorLibs.plugins.ktor)
