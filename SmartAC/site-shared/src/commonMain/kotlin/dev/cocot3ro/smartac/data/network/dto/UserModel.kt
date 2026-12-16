@@ -1,4 +1,4 @@
-package dev.cocot3ro.smartac.data.network.model
+package dev.cocot3ro.smartac.data.network.dto
 
 import kotlinx.serialization.Serializable
 import kotlin.uuid.Uuid
@@ -6,5 +6,5 @@ import kotlin.uuid.Uuid
 @Serializable
 data class UserModel(
     val id: Uuid,
-    val name: String
+    val username: String
 )

@@ -1,8 +1,8 @@
 package dev.cocot3ro.smartac.domain.repository
 
 import dev.cocot3ro.smartac.data.network.NetworkRepository
-import dev.cocot3ro.smartac.data.network.model.HealthResponse
-import dev.cocot3ro.smartac.domain.model.toDto
+import dev.cocot3ro.smartac.data.network.dto.HealthResponse
+import dev.cocot3ro.smartac.domain.model.toDomain
 import dev.cocot3ro.smartac.domain.state.HealthState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -45,7 +45,7 @@ class HealthRepository(
             while (isActive) {
                 networkRepository.getHealth()
                     .onSuccess { response: HealthResponse ->
-                        _health.value = HealthState.Healthy(response.toDto())
+                        _health.value = HealthState.Healthy(response.toDomain())
                     }
                     .onFailure { cause ->
                         _health.value = HealthState.Unhealthy(cause)
@@ -60,7 +60,7 @@ class HealthRepository(
         scope.launch {
             networkRepository.getHealth()
                 .onSuccess { response: HealthResponse ->
-                    _health.value = HealthState.Healthy(response.toDto())
+                    _health.value = HealthState.Healthy(response.toDomain())
                 }
                 .onFailure { cause ->
                     _health.value = HealthState.Unhealthy(cause)

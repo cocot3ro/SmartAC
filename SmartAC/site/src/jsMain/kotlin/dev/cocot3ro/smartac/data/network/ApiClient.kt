@@ -1,6 +1,6 @@
 package dev.cocot3ro.smartac.data.network
 
-import dev.cocot3ro.smartac.data.network.model.LoginRequest
+import dev.cocot3ro.smartac.data.network.dto.LoginRequest
 import dev.cocot3ro.smartac.data.network.routes.HealthRoute
 import dev.cocot3ro.smartac.data.network.routes.LoginRoute
 import dev.cocot3ro.smartac.data.network.routes.LogoutRoute

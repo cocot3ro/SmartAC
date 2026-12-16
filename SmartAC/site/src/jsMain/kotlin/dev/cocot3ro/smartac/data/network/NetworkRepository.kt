@@ -1,7 +1,7 @@
 package dev.cocot3ro.smartac.data.network
 
-import dev.cocot3ro.smartac.data.network.model.HealthResponse
-import dev.cocot3ro.smartac.data.network.model.LoginRequest
+import dev.cocot3ro.smartac.data.network.dto.HealthResponse
+import dev.cocot3ro.smartac.data.network.dto.LoginRequest
 import io.ktor.client.call.body
 import io.ktor.client.statement.HttpResponse
 import io.ktor.http.isSuccess

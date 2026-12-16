@@ -1,16 +1,31 @@
 package dev.cocot3ro.smartac.data.database.repository
 
+import dev.cocot3ro.smartac.core.auth.ArgonRepository
 import dev.cocot3ro.smartac.data.database.dao.AppUserDao
 import dev.cocot3ro.smartac.data.database.model.AppUserEntity
-import kotlinx.coroutines.flow.Flow
 import org.koin.core.annotation.Factory
 import org.koin.core.annotation.Provided
+import kotlin.uuid.Uuid
 
 @Factory
 class AppUserRepository(
-    @Provided private val appUserDao: AppUserDao
+    @Provided private val appUserDao: AppUserDao,
+    @Provided private val argonRepository: ArgonRepository
 ) {
 
-    fun observeAll(): Flow<List<AppUserEntity>> = appUserDao.getAll()
+    suspend fun getAll(): List<AppUserEntity> = appUserDao.getAll()
 
+    suspend fun create(username: String, password: String): AppUserEntity? {
+        val hash: String = argonRepository.hash(password)
+
+        val userEntity = AppUserEntity(
+            id = Uuid.generateV7(),
+            username = username,
+            passwordHash = hash
+        )
+
+        val res: Long = appUserDao.insert(userEntity)
+
+        return userEntity.takeIf { res != -1L }
+    }
 }

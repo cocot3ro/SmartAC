@@ -4,11 +4,12 @@ import com.cocot3ro.smartac.generated.BuildConfig
 import dev.cocot3ro.smartac.core.auth.AdminAuthRepository
 import dev.cocot3ro.smartac.core.auth.AdminPasswordVerifier
 import dev.cocot3ro.smartac.core.auth.AdminSession
-import dev.cocot3ro.smartac.data.network.http.websocket.DefaultWebSocketManager
+import dev.cocot3ro.smartac.data.network.dto.CreateUserRequest
+import dev.cocot3ro.smartac.data.network.dto.HealthResponse
+import dev.cocot3ro.smartac.data.network.dto.LoginRequest
+import dev.cocot3ro.smartac.data.network.dto.UserModel
+import dev.cocot3ro.smartac.data.network.dto.VersionCheckResponse
 import dev.cocot3ro.smartac.data.network.http.websocket.WebSocketManager
-import dev.cocot3ro.smartac.data.network.model.HealthResponse
-import dev.cocot3ro.smartac.data.network.model.LoginRequest
-import dev.cocot3ro.smartac.data.network.model.VersionCheckResponse
 import dev.cocot3ro.smartac.data.network.routes.ChangePasswordRoute
 import dev.cocot3ro.smartac.data.network.routes.HealthRoute
 import dev.cocot3ro.smartac.data.network.routes.LoginRoute
@@ -18,6 +19,7 @@ import dev.cocot3ro.smartac.data.network.routes.SetupRoute
 import dev.cocot3ro.smartac.data.network.routes.UsersRoute
 import dev.cocot3ro.smartac.data.network.routes.VersionCheckRoute
 import dev.cocot3ro.smartac.data.network.routes.WsRoute
+import dev.cocot3ro.smartac.domain.service.UserService
 import dev.cocot3ro.smartac.modules.adminSessionAuth
 import dev.cocot3ro.smartac.plugins.setupCheck
 import dev.cocot3ro.smartac.utils.IsSetup
@@ -30,10 +32,13 @@ import io.ktor.server.resources.post
 import io.ktor.server.resources.put
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
+import io.ktor.server.routing.application
 import io.ktor.server.sessions.clear
 import io.ktor.server.sessions.sessions
 import io.ktor.server.sessions.set
 import io.ktor.server.websocket.webSocket
+import kotlinx.coroutines.launch
+import org.koin.ktor.ext.get
 import org.koin.ktor.ext.inject
 
 fun Route.adminRouting() {
@@ -127,6 +132,12 @@ fun Route.adminRouting() {
                     )
                 }
 
+                application.launch {
+                    val websocketManager: WebSocketManager by inject()
+                    websocketManager.closeAll()
+                }
+
+                call.sessions.clear<AdminSession>()
                 call.respond(message = HttpStatusCode.NoContent)
             }
 
@@ -138,32 +149,57 @@ fun Route.adminRouting() {
             usersRoutes()
 
             webSocket(path = WsRoute.getPath()) {
-                val websocketManager: WebSocketManager by inject<DefaultWebSocketManager>()
+                val websocketManager: WebSocketManager by inject()
+//                val webSocketService: WebSocketService by inject()
 
-                websocketManager.run { handle() }
+                websocketManager.register(this)
+
+                try {
+//                    webSocketService.handle(this)
+                    closeReason.await()
+                } finally {
+                    websocketManager.unregister(this)
+                }
             }
         }
     }
 }
 
-private fun Route.usersRoutes() {
+private fun Route.usersRoutes(
+    userService: UserService = get<UserService>()
+) {
     get<UsersRoute> { _: UsersRoute ->
+        val users: List<UserModel> = userService.getAll()
+
+        call.respond(message = users)
+    }
+
+    post<UsersRoute, CreateUserRequest> { _: UsersRoute, (username, password, verifyPassword): CreateUserRequest ->
+        runCatching { userService.create(username, password, verifyPassword) }
+            .onFailure { cause ->
+                call.respond(
+                    status = HttpStatusCode.BadRequest,
+                    message = cause.message ?: "Unknown error"
+                )
+            }
+            .onSuccess { user ->
+                if (user != null) {
+                    call.respond(message = user)
+                } else {
+                    call.respond(HttpStatusCode.InternalServerError)
+                }
+            }
+    }
+
+    put<UsersRoute.Id> { _: UsersRoute.Id ->
         TODO("Not implemented yet")
     }
 
-    post<UsersRoute> { _: UsersRoute ->
+    patch<UsersRoute.Id> { _: UsersRoute.Id ->
         TODO("Not implemented yet")
     }
 
-    put<UsersRoute> { _: UsersRoute ->
-        TODO("Not implemented yet")
-    }
-
-    patch<UsersRoute> { _: UsersRoute ->
-        TODO("Not implemented yet")
-    }
-
-    delete<UsersRoute> { _: UsersRoute ->
+    delete<UsersRoute.Id> { _: UsersRoute.Id ->
         TODO("Not implemented yet")
     }
 }

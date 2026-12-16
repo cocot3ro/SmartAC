@@ -5,17 +5,17 @@ import androidx.room3.Entity
 import androidx.room3.PrimaryKey
 import dev.cocot3ro.smartac.data.database.constants.AppUserTable
 import dev.cocot3ro.smartac.data.database.constants.AppUserTable.Columns
-import java.util.UUID
+import kotlin.uuid.Uuid
 
 @Entity(AppUserTable.TABLE_NAME)
 data class AppUserEntity(
 
     @PrimaryKey
     @ColumnInfo(Columns.ID)
-    val id: UUID,
+    val id: Uuid,
 
-    @ColumnInfo(Columns.NAME)
-    val name: String,
+    @ColumnInfo(Columns.USERNAME)
+    val username: String,
 
     @ColumnInfo(Columns.PASSWORD_HASH)
     val passwordHash: String

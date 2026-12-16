@@ -15,7 +15,7 @@ interface AppUserDao {
     suspend fun insert(user: AppUserEntity): Long
 
     @Query("SELECT * FROM $TABLE_NAME")
-    fun getAll(): Flow<List<AppUserEntity>>
+    suspend fun getAll(): List<AppUserEntity>
 
     @Update
     suspend fun update(user: AppUserEntity): Int
