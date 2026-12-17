@@ -7,6 +7,7 @@ import dev.cocot3ro.smartac.core.auth.AdminSession
 import dev.cocot3ro.smartac.data.network.dto.CreateUserRequest
 import dev.cocot3ro.smartac.data.network.dto.HealthResponse
 import dev.cocot3ro.smartac.data.network.dto.LoginRequest
+import dev.cocot3ro.smartac.data.network.dto.SetupRequest
 import dev.cocot3ro.smartac.data.network.dto.UserModel
 import dev.cocot3ro.smartac.data.network.dto.VersionCheckResponse
 import dev.cocot3ro.smartac.data.network.dto.ws.UserCreatedPayload
@@ -71,7 +72,7 @@ fun Route.adminRouting() {
         )
     }
 
-    post<SetupRoute, LoginRequest> { _: SetupRoute, body: LoginRequest ->
+    post<SetupRoute, SetupRequest> { _: SetupRoute, body: SetupRequest ->
         val isSetup: IsSetup by inject<IsSetup>()
 
         if (isSetup()) {

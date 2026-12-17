@@ -89,6 +89,7 @@ val HeaderMenuStyles = CssStyle {
     }
 }
 
+@OptIn(ExperimentalStdlibApi::class)
 @Suppress("ModifierRequired", "MultipleContentEmitters", "ExplicitDependencies")
 @Composable
 fun SetupPage() {
@@ -195,14 +196,11 @@ fun SetupPage() {
                                 return@launch
                             }
 
-                            networkRepository.setup(passwordState.value)
-                                .onSuccess {
-                                    if (it) {
-                                        authContext.login(passwordState.value)
-                                        healthContext.refetchHealth()
-                                        passwordState = PasswordValidationState.Idle
-                                    }
-                                }
+                            networkRepository.setup(passwordState.value).getOrNull()?.onTrue {
+                                authContext.login(passwordState.value)
+                                healthContext.refetchHealth()
+                                passwordState = PasswordValidationState.Idle
+                            }
                         }
                     }
                 }) {
