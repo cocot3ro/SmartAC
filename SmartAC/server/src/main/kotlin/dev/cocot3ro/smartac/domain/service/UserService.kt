@@ -15,6 +15,8 @@ class UserService(
 
     suspend fun getAll(): List<UserModel> = userRepository.getAll().map(AppUserEntity::toResponse)
 
+    suspend fun getById(userId: Uuid): UserModel? = userRepository.getById(userId)?.toResponse()
+
     suspend fun create(username: String, password: String, verifyPassword: String): UserModel? {
 
         // TODO: Change error message?

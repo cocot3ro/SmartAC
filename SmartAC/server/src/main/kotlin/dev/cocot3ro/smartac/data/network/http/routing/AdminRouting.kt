@@ -25,12 +25,12 @@ import dev.cocot3ro.smartac.domain.service.UserService
 import dev.cocot3ro.smartac.modules.adminSessionAuth
 import dev.cocot3ro.smartac.plugins.setupCheck
 import dev.cocot3ro.smartac.utils.IsSetup
+import io.github.z4kn4fein.semver.Version
 import io.github.z4kn4fein.semver.toVersion
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.resources.delete
 import io.ktor.server.resources.get
 import io.ktor.server.resources.post
-import io.ktor.server.resources.put
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.application
@@ -45,7 +45,7 @@ import org.koin.ktor.ext.inject
 fun Route.adminRouting() {
 
     get<HealthRoute> { _: HealthRoute ->
-        val isSetup by inject<IsSetup>()
+        val isSetup: IsSetup by inject<IsSetup>()
 
         call.respond(
             message = HealthResponse(
@@ -57,10 +57,10 @@ fun Route.adminRouting() {
 
     get<VersionCheckRoute> { _: VersionCheckRoute ->
 
-        val current = BuildConfig.VERSION.toVersion()
+        val current: Version = BuildConfig.VERSION.toVersion()
 
         // TODO: Replace with the real version, result of querying github/releases/latest
-        val latest = "0.0.2".toVersion()
+        val latest: Version = "0.0.2".toVersion()
 
         call.respond(
             message = VersionCheckResponse(
@@ -72,7 +72,7 @@ fun Route.adminRouting() {
     }
 
     post<SetupRoute, LoginRequest> { _: SetupRoute, body: LoginRequest ->
-        val isSetup by inject<IsSetup>()
+        val isSetup: IsSetup by inject<IsSetup>()
 
         if (isSetup()) {
             call.respond(
@@ -82,7 +82,7 @@ fun Route.adminRouting() {
             return@post
         }
 
-        val adminAuthRepository by inject<AdminAuthRepository>()
+        val adminAuthRepository: AdminAuthRepository by inject<AdminAuthRepository>()
 
         val success: Boolean = adminAuthRepository.setAdminPassword(body.password)
 
@@ -101,7 +101,7 @@ fun Route.adminRouting() {
     setupCheck {
         post<LoginRoute, LoginRequest> { _: LoginRoute, body: LoginRequest ->
 
-            val passwordVerifier by inject<AdminPasswordVerifier>()
+            val passwordVerifier: AdminPasswordVerifier by inject<AdminPasswordVerifier>()
 
             if (!passwordVerifier.verifyAdminPassword(body.password)) {
                 call.respond(message = HttpStatusCode.Unauthorized)
@@ -115,12 +115,15 @@ fun Route.adminRouting() {
         }
 
         adminSessionAuth {
+
+            val webSocketManager: WebSocketManager by inject<WebSocketManager>()
+
             get<SessionRoute> { _: SessionRoute ->
                 call.respond(HttpStatusCode.NoContent)
             }
 
             post<ChangePasswordRoute, LoginRequest> { _: ChangePasswordRoute, body: LoginRequest ->
-                val adminAuthRepository by inject<AdminAuthRepository>()
+                val adminAuthRepository: AdminAuthRepository by inject<AdminAuthRepository>()
 
                 val success: Boolean = adminAuthRepository.setAdminPassword(body.password)
 
@@ -134,8 +137,7 @@ fun Route.adminRouting() {
                 }
 
                 application.launch {
-                    val websocketManager: WebSocketManager by inject()
-                    websocketManager.closeAll()
+                    webSocketManager.closeAll()
                 }
 
                 call.sessions.clear<AdminSession>()
@@ -147,28 +149,25 @@ fun Route.adminRouting() {
                 call.respond(message = HttpStatusCode.NoContent)
             }
 
-            usersRoutes()
+            usersRoutes(webSocketManager)
 
             webSocket(path = WsRoute.getPath()) {
-                val websocketManager: WebSocketManager by inject()
-//                val webSocketService: WebSocketService by inject()
-
-                websocketManager.register(this)
+                webSocketManager.register(this)
 
                 try {
-//                    webSocketService.handle(this)
                     closeReason.await()
                 } finally {
-                    websocketManager.unregister(this)
+                    webSocketManager.unregister(this)
                 }
             }
         }
     }
 }
 
+@OptIn(ExperimentalStdlibApi::class)
 private fun Route.usersRoutes(
-    userService: UserService = get<UserService>(),
-    webSocketManager: WebSocketManager = get<WebSocketManager>()
+    webSocketManager: WebSocketManager,
+    userService: UserService = get<UserService>()
 ) {
     get<UsersRoute> { _: UsersRoute ->
         val users: List<UserModel> = userService.getAll()
@@ -176,34 +175,32 @@ private fun Route.usersRoutes(
         call.respond(message = users)
     }
 
+    get<UsersRoute.Id> { route: UsersRoute.Id ->
+        val user: UserModel? = userService.getById(userId = route.id)
+
+        call.respond(user ?: HttpStatusCode.NotFound)
+    }
+
     post<UsersRoute, CreateUserRequest> { _: UsersRoute, (username, password, verifyPassword): CreateUserRequest ->
         runCatching { userService.create(username, password, verifyPassword) }
             .onFailure { cause ->
                 call.respond(
-                    status = HttpStatusCode.BadRequest,
+                    status = if (cause.message != null) HttpStatusCode.BadRequest else HttpStatusCode.InternalServerError,
                     message = cause.message ?: "Unknown error"
                 )
             }
-            .onSuccess { user ->
-                if (user != null) {
-                    webSocketManager.broadcast(UserCreatedPayload(user))
-                    call.respond(message = user)
-                } else {
-                    call.respond(HttpStatusCode.InternalServerError)
-                }
+            .onSuccess { user: UserModel? ->
+                call.respond(
+                    message = user?.also { webSocketManager.broadcast(UserCreatedPayload(user)) }
+                        ?: call.respond(HttpStatusCode.InternalServerError))
             }
     }
 
-    put<UsersRoute.Id> { _: UsersRoute.Id ->
-//        webSocketManager.broadcast(UserModifiedPayload(user))
-        TODO("Not implemented yet")
-    }
-
     delete<UsersRoute.Id> { route: UsersRoute.Id ->
-        if (userService.delete(route.id)) {
+        userService.delete(route.id).onTrue {
             webSocketManager.broadcast(UserDeletedPayload(route.id))
             call.respond(HttpStatusCode.NoContent)
-        } else {
+        }.onFalse {
             call.respond(HttpStatusCode.NotFound)
         }
     }

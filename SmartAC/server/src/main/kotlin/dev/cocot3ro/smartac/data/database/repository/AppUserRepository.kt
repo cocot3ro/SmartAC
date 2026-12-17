@@ -32,7 +32,7 @@ class AppUserRepository(
     }
 
     suspend fun delete(userId: Uuid): Boolean {
-        val user = getById(userId) ?: return false
+        val user: AppUserEntity = getById(userId) ?: return false
 
         return appUserDao.delete(user) == 1
     }
